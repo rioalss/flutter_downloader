@@ -92,12 +92,17 @@ class TaskDao(private val dbHelper: TaskDbHelper) {
     }
 
     fun loadTasksWithRawQuery(query: String?): List<DownloadTask> {
+        // Handle the nullable String by providing a default value if it's null
+        val safeQuery = query ?: ""
+
         val db = dbHelper.readableDatabase
-        val cursor = db.rawQuery(query, null)
+        val cursor = db.rawQuery(safeQuery, null)  // Use safeQuery here
         val result: MutableList<DownloadTask> = ArrayList()
+
         while (cursor.moveToNext()) {
             result.add(parseCursor(cursor))
         }
+
         cursor.close()
         return result
     }
